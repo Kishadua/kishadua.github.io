@@ -2,6 +2,14 @@
 <html lang="en" data-opt="1" data-logo="3" data-logoc="pink">
 <head>
 <script>
+/* page switches jump straight to the top (Safari cancels a smooth scroll when the content swaps) */
+window.__toTop = function () {
+  var h = document.documentElement, go = function () { try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } };
+  h.style.scrollBehavior = 'auto'; go(); requestAnimationFrame(function () { go(); requestAnimationFrame(go); });
+  clearTimeout(window.__toTopT); window.__toTopT = setTimeout(function () { go(); h.style.scrollBehavior = ''; }, 250);
+};
+</script>
+<script>
 /* readable page addresses: one map for the whole site, plus redirects from the old ones */
 (function () {
   var S = { '01': 'nazariya', '02': 'bare-minimum', '03': 'lives-on-hold', '04': 'after6', '05': 'biennale', '06': 'otr', '07': 'packaging' }, N = {};
@@ -2088,13 +2096,13 @@ html.bw-lock, html.bw-lock body { overflow: hidden; }
   .lh-zoom { margin-top: 0; }
   .lh-zoom .bx-stick { place-items: start stretch; height: auto; min-height: calc(100vh - var(--hd, 65px)); }
   .lh-zw { max-width: none; padding-top: 0; justify-self: stretch; }
-  .lh-zt { position: absolute; left: 0; right: 0; top: var(--ztc, 50%); transform: translateY(-50%); }
+  .lh-zt { position: absolute; left: 0; right: 0; top: var(--ztc, 50%); transform: translate(var(--ztx, 0px), calc(-50% + var(--zty, 0px))); }
 }
 /* phones: card 03 sits right under 02 like the others (no centred white space), pinned just below the header; its waiting bar starts at the same size and alignment as 01/02, then fills, the blue rises over the photo, the camera pushes in until blue covers the screen, and the conclusion lands */
 @media (max-width: 860px) {
   .lh-zoom .bx-stick { top: 65px; height: calc(100vh - 65px); height: calc(100svh - 65px); place-items: start stretch; padding: 0 20px; }
   .lh-zw { max-width: none; padding-top: 0; justify-self: stretch; }
-  .lh-zt { align-self: center; justify-self: center; }
+  .lh-zt { align-self: center; justify-self: center; transform: translate(var(--ztx, 0px), var(--zty, 0px)); }
   .lh-zbar { height: calc(26px + (100% - 26px) * var(--zh, 0)); }
   .lh-zbar span { left: 10px; bottom: 13px; font-size: 10px; }
 }
@@ -3427,7 +3435,7 @@ Suivez les courants Instagram · Facebook · Vimeo
     var all = v === 'all';
     document.body.classList.toggle('view-all', all); aw.hidden = !all; title.classList.remove('go');
     if (all) {
-      scrollTo(0, 0);
+      window.__toTop();
       requestAnimationFrame(function () { requestAnimationFrame(function () { title.classList.add('go'); }); });
       links.forEach(function (l) { l.setAttribute('aria-current', String(l.dataset.s === 'work')); });
     }
@@ -3462,7 +3470,7 @@ Suivez les courants Instagram · Facebook · Vimeo
       if (b) { b.setAttribute('href', '#' + window.__caseSlug(px)); var bl = b.querySelector('.cs-prev-label'); if (bl) bl.textContent = 'Previous: ' + ((window.__pname && window.__pname(px)) || 'previous'); }
     }
     if (all || isCase) {
-      scrollTo(0, 0); var tt = all ? awT : csT;
+      window.__toTop(); var tt = all ? awT : csT;
       requestAnimationFrame(function () { requestAnimationFrame(function () { tt.classList.add('go'); }); });
       links.forEach(function (l) { l.setAttribute('aria-current', String(l.dataset.s === 'work')); });
     }
@@ -3514,7 +3522,7 @@ Suivez les courants Instagram · Facebook · Vimeo
       if (b) { b.setAttribute('href', '#' + window.__caseSlug(px)); var bl = b.querySelector('.cs-prev-label'); if (bl) bl.textContent = 'Previous: ' + ((window.__pname && window.__pname(px)) || 'previous'); }
     }
     if (!home) {
-      scrollTo(0, 0); var tt = document.getElementById(titles[v]);
+      window.__toTop(); var tt = document.getElementById(titles[v]);
       requestAnimationFrame(function () { requestAnimationFrame(function () { tt.classList.add('go'); }); });
       links.forEach(function (l) { l.setAttribute('aria-current', String(l.dataset.s === navFor[v])); });
     }
@@ -4483,6 +4491,17 @@ document.addEventListener('click', function (e) {
           var dx0 = dsk ? document.documentElement.clientWidth / 2 - (zr.left + zr.width / 2 - (parseFloat(el.style.getPropertyValue('--zdx')) || 0)) : 0;
           el.style.setProperty('--zdx', (dx0 * zs0).toFixed(1) + 'px');
           if (dsk) el.style.setProperty('--ztc', (cyT - sr2.top).toFixed(1) + 'px'); else el.style.removeProperty('--ztc');
+          var ztE = el.querySelector('.lh-zt');
+          if (ztE) {
+            var l1 = ztE.querySelector('.lh-e1'), l3 = ztE.querySelector('.lh-zl'), zb = ztE.getBoundingClientRect();
+            var wantX = document.documentElement.clientWidth / 2, wantY = (hd + vh) / 2;
+            var r1 = l1 ? l1.getBoundingClientRect() : zb, gotX = r1.left + r1.width / 2;
+            var zt1v = parseFloat(el.style.getPropertyValue('--zt1')) || 0, topY = r1.top - (1 - zt1v) * 40, botY = l3 ? l3.getBoundingClientRect().bottom : zb.bottom;
+            var gotY = (topY + botY) / 2;
+            var ox = parseFloat(el.style.getPropertyValue('--ztx')) || 0, oy = parseFloat(el.style.getPropertyValue('--zty')) || 0;
+            el.style.setProperty('--ztx', (ox + wantX - gotX).toFixed(1) + 'px');
+            el.style.setProperty('--zty', (oy + wantY - gotY).toFixed(1) + 'px');
+          }
           el.style.setProperty('--zt1', c((p - .64) / .1).toFixed(3));
           el.style.setProperty('--zt2', c((p - .72) / .1).toFixed(3));
           el.style.setProperty('--zt3', c((p - .8) / .1).toFixed(3));
