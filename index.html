@@ -2072,7 +2072,7 @@ html.bw-lock, html.bw-lock body { overflow: hidden; }
 .lh-zw { grid-area: 1 / 1; width: 100%; max-width: calc((100vh - 190px) * 1.72); margin: 0; justify-self: start; padding-top: 56px; } .lh-zw .lh-x-t { margin: 0 0 16px; } .lh-zc { opacity: calc(1 - var(--zs0, 0) * 3); }
 .lh-zoom { margin-top: 0; }
 .lh-zoom .bx-stick { display: grid; place-items: center; padding: 0 max(24px, calc((var(--vw, 100vw) - 1272px) / 2)); }
-.lh-zf { position: relative; width: 100%; margin: 0; border-radius: calc(14px * (1 - var(--zs0, 0))); overflow: hidden; transform: translateY(var(--zdy, 0px)) scale(var(--zs, 1)); will-change: transform; }
+.lh-zf { position: relative; width: 100%; margin: 0; border-radius: calc(14px * (1 - var(--zs0, 0))); overflow: hidden; transform: translate(var(--zdx, 0px), var(--zdy, 0px)) scale(var(--zs, 1)); will-change: transform; }
 .lh-zf img { display: block; width: 100%; height: auto; }
 .lh-zbar { position: absolute; left: 0; right: 0; bottom: 0; height: calc(42px + (100% - 42px) * var(--zh, 0)); background: rgba(31,43,58,.8); }
 .lh-zbar i { position: absolute; left: 0; top: 0; bottom: 0; width: calc((.61 + .39 * var(--zf, 0)) * 100%); background: var(--ll); }
@@ -2083,6 +2083,13 @@ html.bw-lock, html.bw-lock body { overflow: hidden; }
 .lh-zt .lh-e2 { margin: .4em 0 1.6em; font-size: max(22px, calc(40 * var(--u))); font-style: italic; opacity: var(--zt2, 0); transform: translateY(calc((1 - var(--zt2, 0)) * 30px)); }
 .lh-zl { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--lg); opacity: var(--zt3, 0); }
 @media (prefers-reduced-motion: reduce) { .lh-zt .lh-e1, .lh-zt .lh-e2, .lh-zl { opacity: 1 !important; transform: none !important; } }
+/* desktop (Dec 7): card 03 is the same width and position as 02, follows it with the normal gap, pins with its waiting bar on screen, and the zoom is centred on the screen */
+@media (min-width: 861px) {
+  .lh-zoom { margin-top: 0; }
+  .lh-zoom .bx-stick { place-items: start stretch; height: auto; min-height: calc(100vh - var(--hd, 65px)); }
+  .lh-zw { max-width: none; padding-top: 0; justify-self: stretch; }
+  .lh-zt { position: absolute; left: 0; right: 0; top: var(--ztc, 50%); transform: translateY(-50%); }
+}
 /* phones: card 03 sits right under 02 like the others (no centred white space), pinned just below the header; its waiting bar starts at the same size and alignment as 01/02, then fills, the blue rises over the photo, the camera pushes in until blue covers the screen, and the conclusion lands */
 @media (max-width: 860px) {
   .lh-zoom .bx-stick { top: 65px; height: calc(100vh - 65px); height: calc(100svh - 65px); place-items: start stretch; padding: 0 20px; }
@@ -4456,15 +4463,26 @@ document.addEventListener('click', function (e) {
       if (el.classList.contains('lh-zoom')) {
         var zf = el.querySelector('.lh-zf'), st2 = el.querySelector('.bx-stick');
         if (zf && st2) {
+          var dsk = innerWidth > 860, hdE = document.getElementById('topbar'), hd = hdE ? Math.round(hdE.getBoundingClientRect().bottom) : 65; if (hd < 40 || hd > 140) hd = 65;
+          if (dsk) {
+            var ref = el.previousElementSibling && el.previousElementSibling.querySelector('.lh-x figure');
+            if (ref) { var rr = ref.getBoundingClientRect(), vw0 = document.documentElement.clientWidth; st2.style.paddingLeft = Math.max(0, rr.left) + 'px'; st2.style.paddingRight = Math.max(0, vw0 - rr.right) + 'px'; }
+            el.style.setProperty('--hd', hd + 'px');
+            st2.style.top = Math.min(hd, vh - st2.offsetHeight) + 'px';
+            var lx = el.previousElementSibling && el.previousElementSibling.querySelector('.lh-x'); el.style.marginTop = '0px';
+          } else { st2.style.paddingLeft = st2.style.paddingRight = st2.style.top = ''; }
           var c = function (v) { return Math.max(0, Math.min(1, v)); }, e2 = function (v) { return v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2; };
-          var fw = zf.offsetWidth || 1, fh = zf.offsetHeight || 1, S = Math.max(st2.clientWidth / fw, st2.clientHeight / fh) * 1.04;
+          var fw = zf.offsetWidth || 1, fh = zf.offsetHeight || 1, S = dsk ? Math.max(document.documentElement.clientWidth / fw, (vh - hd) / fh) * 1.06 : Math.max(st2.clientWidth / fw, st2.clientHeight / fh) * 1.04;
           var zs0 = e2(c((p - .42) / .22));
           el.style.setProperty('--zf', e2(c(p / .18)).toFixed(4));
           el.style.setProperty('--zh', e2(c((p - .2) / .22)).toFixed(4));
           el.style.setProperty('--zs0', zs0.toFixed(4));
           el.style.setProperty('--zs', (1 + (S - 1) * zs0).toFixed(4));
-          var zr = zf.getBoundingClientRect(), sr2 = st2.getBoundingClientRect(), dy0 = (sr2.top + sr2.height / 2) - (zr.top + zr.height / 2 - (parseFloat(el.style.getPropertyValue('--zdy')) || 0));
+          var zr = zf.getBoundingClientRect(), sr2 = st2.getBoundingClientRect(), cyT = dsk ? (hd + vh) / 2 : sr2.top + sr2.height / 2, dy0 = cyT - (zr.top + zr.height / 2 - (parseFloat(el.style.getPropertyValue('--zdy')) || 0));
           el.style.setProperty('--zdy', (dy0 * zs0).toFixed(1) + 'px');
+          var dx0 = dsk ? document.documentElement.clientWidth / 2 - (zr.left + zr.width / 2 - (parseFloat(el.style.getPropertyValue('--zdx')) || 0)) : 0;
+          el.style.setProperty('--zdx', (dx0 * zs0).toFixed(1) + 'px');
+          if (dsk) el.style.setProperty('--ztc', (cyT - sr2.top).toFixed(1) + 'px'); else el.style.removeProperty('--ztc');
           el.style.setProperty('--zt1', c((p - .64) / .1).toFixed(3));
           el.style.setProperty('--zt2', c((p - .72) / .1).toFixed(3));
           el.style.setProperty('--zt3', c((p - .8) / .1).toFixed(3));
