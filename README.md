@@ -9,7 +9,7 @@ Portfolio of Kisha Dua, visual communication designer (Mumbai · Delhi).
 
 ## Updating
 - **Swap a case-study image:** replace the file in `assets/work/` with a new one of the **same name** (e.g. `bm_05.jpg`), then commit.
-- File names follow the case-study order: `nz_` Nazariya, `bm_` Bare Minimum, `od_` Lives on Hold, `a6_` After6; `_cover`, `_01`, `_02`…
+- File names follow the case-study order: `nz_` Nazariya, `bm_` Bare Minimum, `od_` Lives on Hold, `a6_` After6, `fr_` FlexiReady; `_cover`, `_01`, `_02`…
 
 ## Contact
 kishadua12@gmail.com · [LinkedIn](https://www.linkedin.com/in/kisha-dua12/)
